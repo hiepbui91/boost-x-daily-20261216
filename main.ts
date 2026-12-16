@@ -29,6 +29,10 @@ for (const url of posts) {
   if (seen.has(m[2])) throw new Error(`POSTS.json: duplicate status id ${m[2]}`);
   seen.add(m[2]);
   const ms = Number(BigInt(m[2]) >> 22n) + 1288834974657; // snowflake epoch
+  // Posts must fall inside this competition's window:
+  // opens 2026-12-16T20:00:00Z, deadline 2026-12-17T20:00:00Z.
+  if (ms < Date.UTC(2026, 11, 16, 20, 0, 0) || ms > Date.UTC(2026, 11, 17, 20, 0, 0))
+    throw new Error("POSTS.json: post timestamp outside competition window");
   if (prevMs && ms - prevMs < 10 * 60 * 1000)
     throw new Error("POSTS.json: consecutive posts must be >=10 minutes apart");
   if (prevMs && ms <= prevMs) throw new Error("POSTS.json: posts must be in time order");
